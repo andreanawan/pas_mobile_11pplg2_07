@@ -1,27 +1,27 @@
 import 'dart:convert';
-
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:pas_mobile_11pplg2_07/Database/Db_helper.dart';
 import 'package:pas_mobile_11pplg2_07/Models/Tv_Show_model.dart';
 import 'package:pas_mobile_11pplg2_07/Network/Network_API.dart';
-import 'package:pas_mobile_11pplg2_07/theme/app_color.dart';
-
+import 'package:pas_mobile_11pplg2_07/theme/App_Color.dart';
 
 class TvShowController extends GetxController {
   var isloading = false.obs;
   var tvShowList = <TvshowModel>[].obs;
+  var productMark = <TvshowModel>[].obs;
+
+  final db = DBHelper();
 
   @override
   void onInit() {
-    // TODO: implement onInit
     super.onInit();
     fetchTvShow();
-    fetchMarkTvShow();
+    fetchMarkProduct();
   }
-  
+
   Future<void> fetchTvShow() async {
-    final url = Uri.parse("${NetworkApi.BASE_URL_PRODUCT}/TvShow");
+    final url = Uri.parse(NetworkApi.BASE_URL_PRODUCT);
 
     try {
       isloading.value = true;
@@ -29,83 +29,64 @@ class TvShowController extends GetxController {
       final res = await http.get(url);
 
       if (res.statusCode == 200) {
-        final data = jsonDecode(res.body);
-        final List productData = data;
+        final List data = jsonDecode(res.body);
 
         tvShowList.assignAll(
-          productData.map((e) => TvshowModel.fromJson(e)).toList(),
-        );
-      } else {
-        Get.snackbar(
-          "Informasi",
-          "Gagal Mengambil Data",
-          backgroundColor: AppColor.secondaryred,
-          colorText: AppColor.neutrallight,
-          snackPosition: SnackPosition.BOTTOM,
+          data.map((e) => TvshowModel.fromJson(e)).toList(),
         );
       }
     } catch (e) {
-      Get.snackbar(
-        "Informasi",
-        e.toString(),
-        backgroundColor: AppColor.secondaryred,
-        colorText: AppColor.neutrallight,
-      );
+      Get.snackbar("Error", e.toString(),
+          backgroundColor: AppColor.secondaryred,
+          colorText: AppColor.neutrallight);
     } finally {
       isloading.value = false;
     }
   }
-  
-  final db = DBHelper();
+
   void markFavoriteProduct(int i) async {
-    final findProduct = tvShowList[i];
-    print("Data Product : ${findProduct}");
+    final p = tvShowList[i];
 
     await db.markProduct({
-      'image': findProduct.image,
-      'Name': findProduct.name.toString(),
-      'genres': findProduct.genres.toString(),
+      "id": p.id,
+      "name": p.name,
+      "genres": p.genres.join(","),
+      "image_medium": p.image.medium,
+      "image_original": p.image.original,
     });
 
-    Get.snackbar(
-      'Product Pages',
-      'Product Berhasil Di Bookmark',
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: AppColor.secondarygreen,
-      colorText: AppColor.neutrallight,
-      duration: Duration(seconds: 1),
-    );
+    Get.snackbar("Bookmark", "Ditambahkan",
+        backgroundColor: AppColor.secondarygreen,
+        colorText: AppColor.neutrallight);
+
     fetchMarkProduct();
   }
-
-  var productMark = <TvshowModel>[].obs;
 
   void fetchMarkProduct() async {
     final mapList = await db.getMarkProduct();
 
-    final list = mapList.map((row) => TvshowModel.fromJson(row)).toList();
+    final list = mapList.map((row) {
+      return TvshowModel.fromJson({
+        "id": row["id"],
+        "name": row["name"],
+        "genres": row["genres"].toString().split(","),
+
+        "image": {
+          "medium": row["image_medium"],
+          "original": row["image_original"],
+        }
+      });
+    }).toList();
 
     productMark.assignAll(list);
-
-    print("Data Marked: $productMark");
   }
 
   void deleteMarkProduct(int i) async {
-    final product = productMark[i];
+    final item = productMark[i];
 
-    await db.deleteProduct(product.id);
+    await db.deleteProduct(item.id ?? 0);
 
-    Get.snackbar(
-      'Product Pages',
-      'Product Berhasil Di Hapus',
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: AppColor.secondarygreen,
-      colorText: AppColor.neutrallight,
-      duration: Duration(seconds: 1),
-    );
 
     fetchMarkProduct();
   }
 }
-
-  void fetchMarkTvShow() {}

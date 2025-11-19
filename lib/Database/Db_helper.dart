@@ -4,48 +4,66 @@ import 'package:path/path.dart';
 class DBHelper {
   static final DBHelper _instance = DBHelper._internal();
   factory DBHelper() => _instance;
+
   DBHelper._internal();
 
   static Database? _db;
 
-  Future<Database> get db async {
+  Future<Database> get database async {
     if (_db != null) return _db!;
-    _db = await _initDb();
+    _db = await _initDB();
     return _db!;
   }
 
-  Future<Database> _initDb() async {
+  Future<Database> _initDB() async {
     final dbPath = await getDatabasesPath();
-    final path = join(dbPath, 'product.db');
+    final path = join(dbPath, "tvshow.db");
 
     return await openDatabase(
       path,
       version: 1,
-      onCreate: (db, version) async {
-        await db.execute('''
-          CREATE TABLE product(
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            image TEXT,
-            name TEXT,
-            genres TEXT
-          )
-          ''');
-      },
+      onCreate: _createDB,
     );
   }
 
-  Future<int> markProduct(Map<String, dynamic> product) async {
-    final client = await db;
-    return await client.insert('product', product);
+  Future<void> _createDB(Database db, int version) async {
+    await db.execute('''
+      CREATE TABLE bookmark (
+        id INTEGER PRIMARY KEY,
+        name TEXT,
+        genres TEXT,
+        image_medium TEXT,
+        image_original TEXT
+      )
+    ''');
   }
 
-  Future<int> deleteProduct(int id) async {
-    final client = await db;
-    return await client.delete('product', where: 'id = ?', whereArgs: [id]);
+  Future<int> markProduct(Map<String, dynamic> data) async {
+    final db = await database;
+
+    return await db.insert(
+      "bookmark",
+      data,
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<List<Map<String, dynamic>>> getMarkProduct() async {
-    final client = await db;
-    return await client.query('product');
+    final db = await database;
+
+    return await db.query(
+      "bookmark",
+      orderBy: "id DESC",
+    );
+  }
+
+  Future<int> deleteProduct(int id) async {
+    final db = await database;
+
+    return await db.delete(
+      "bookmark",
+      where: "id = ?",
+      whereArgs: [id],
+    );
   }
 }

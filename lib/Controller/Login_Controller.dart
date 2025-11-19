@@ -53,7 +53,7 @@ class LoginController extends GetxController{
           Get.offNamed(AppRoutes.bottomNav);
         } else {
           Get.snackbar(
-            "Auth",
+            "login",
             loginModel.message,
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: AppColor.secondaryred,
