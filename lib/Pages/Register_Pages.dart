@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/utils.dart';
-import 'package:pas_mobile_11pplg2_07/Controller/Login_controller.dart';
+import 'package:pas_mobile_11pplg2_07/Controller/Login_Controller.dart';
 import 'package:pas_mobile_11pplg2_07/routes/app_routes.dart';
 import 'package:pas_mobile_11pplg2_07/theme/app_color.dart';
 import 'package:pas_mobile_11pplg2_07/widget/Button_Widget.dart';
@@ -9,74 +8,103 @@ import 'package:pas_mobile_11pplg2_07/widget/Text_Field_Widget.dart';
 
 class RegisterPages extends StatelessWidget {
   RegisterPages({super.key});
-  final controller = Get.find<LoginController>();
+  final Controller = Get.find<LoginController>();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColor.neutrallight,
       body: Center(
-        child: Card(
-          elevation: 4,
-          margin: EdgeInsets.all(10),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(20),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 25),
+          child: Container(
+            padding: const EdgeInsets.all(25),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(25),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  "Register Pages",
+                  "Create Account",
                   style: TextStyle(
-                    color: Colors.blueAccent,
+                    fontSize: 26,
                     fontWeight: FontWeight.bold,
-                    fontSize: 20,
+                    color: AppColor.primaryblue,
                   ),
                 ),
-                SizedBox(height: 15),
+                const SizedBox(height: 8),
+                Text(
+                  "Silakan daftar untuk melanjutkan",
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AppColor.neutralgraymedium,
+                  ),
+                ),
+
+                const SizedBox(height: 25),
+
                 TextfieldsWidget(
                   label: "Username",
-                  prefixIcon: Icon(Icons.person),
-                  controller: controller.username,
+                  prefixIcon: const Icon(Icons.person),
+                  controller: Controller.username,
                 ),
-                SizedBox(height: 15),
+                const SizedBox(height: 20),
+
                 TextfieldsWidget(
                   label: "Password",
-                  prefixIcon: Icon(Icons.password),
+                  prefixIcon: const Icon(Icons.lock),
                   obscureText: true,
-                  controller: controller.password,
+                  controller: Controller.password,
                 ),
-                SizedBox(height: 15),
+                const SizedBox(height: 20),
+
                 TextfieldsWidget(
                   label: "Full Name",
-                  prefixIcon: Icon(Icons.person),
-                  controller: controller.FullName,
+                  prefixIcon: const Icon(Icons.badge),
+                  controller: Controller.FullName,
                 ),
-                SizedBox(height: 15),
+                const SizedBox(height: 20),
+
                 TextfieldsWidget(
                   label: "Email",
-                  prefixIcon: Icon(Icons.email),
-                  controller: controller.Email,
+                  prefixIcon: const Icon(Icons.email),
+                  controller: Controller.Email,
                 ),
-                SizedBox(height: 20),
+                const SizedBox(height: 30),
+
                 ButtonWidget(
                   text: "Daftar",
                   backgroundcolor: AppColor.primaryblue,
                   textcolor: AppColor.neutrallight,
                   onPressed: () {
-                    controller.register();
+                    Controller.register();
                   },
                 ),
-                SizedBox(height: 15),
-                ButtonWidget(
-                  text: "Login",
-                  backgroundcolor: AppColor.neutrallight,
-                  textcolor: AppColor.primaryblue,
-                  onPressed: () {
-                    Get.toNamed(AppRoutes.loginPages);
-                  },
+
+                const SizedBox(height: 18),
+
+                GestureDetector(
+                  onTap: () => Get.toNamed(AppRoutes.login),
+                  child: Text(
+                    "Sudah punya akun? Login",
+                    style: TextStyle(
+                      color: AppColor.primaryblue,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
+
+                const SizedBox(height: 10),
               ],
             ),
           ),
